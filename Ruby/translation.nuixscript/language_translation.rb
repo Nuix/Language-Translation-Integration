@@ -47,7 +47,7 @@ class NuixTranslator
   # Adds translation options to main tab of dialog.
   def add_translation
     @main_tab.appendComboBox('translation_language', 'Language', @langs.values)
-    @main_tab.appendComboBox('translation_annotate', 'Operation', @options)
+    @main_tab.appendMultipleChoiceComboBox('translation_annotate', 'Operation', @options, ['Append Text', 'Add Custom Metadata'])
   end
 
   # Advances progress.
@@ -120,13 +120,15 @@ class NuixTranslator
   # @param item [Item] the item to update
   # @param translated [String] the translated text
   def translate(item, translated)
-    case @settings['translation_annotate']
-    when @options[0] # Append Text
-      new_text = get_new_text(item.getTextObject.toString, translated)
-      item.modify { |m| m.replace_text(new_text) }
-    when @options[1] # Add Custom Metadata
-      field_name = translation_message
-      item.getCustomMetadata.putText(field_name, translated)
+    @settings['translation_annotate'].each |settingsOption|
+      case |settingsOption|
+      when @options[0] # Append Text
+        new_text = get_new_text(item.getTextObject.toString, translated)
+        item.modify { |m| m.replace_text(new_text) }
+      when @options[1] # Add Custom Metadata
+        field_name = translation_message
+        item.getCustomMetadata.putText(field_name, translated)
+      end
     end
   end
 
